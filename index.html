@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tentmaker Marketplace Manager - Stage 2 Build</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3a86ff;
+            --secondary-color: #8338ec;
+            --success-color: #06d6a0;
+            --warning-color: #ffbe0b;
+            --danger-color: #ef476f;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --gray-color: #6c757d;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(180deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px 0;
+            box-shadow: var(--box-shadow);
+            z-index: 100;
+        }
+
+        .logo-container {
+            padding: 0 20px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid white;
+        }
+
+        .menu-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .milestone-progress {
+            margin: 30px 20px 0;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+        }
+
+        .milestone-progress h4 {
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--success-color);
+            width: 60%;
+            transition: width 1s ease;
+        }
+
+        .progress-text {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eaeaea;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: white;
+            padding: 8px 15px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .user-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* Dashboard Cards */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 0.9rem;
+            color: var(--gray-color);
+            margin-bottom: 10px;
+        }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .card-growth {
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .positive {
+            color: var(--success-color);
+        }
+
+        .negative {
+            color: var(--danger-color);
+        }
+
+        /* Milestone Cards */
+        .milestones-container {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .milestones-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .milestone-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+        }
+
+        .milestone-header {
+            padding: 15px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .milestone-status {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-complete {
+            background-color: var(--success-color);
+        }
+
+        .status-in-progress {
+            background-color: var(--warning-color);
+        }
+
+        .status-pending {
+            background-color: var(--gray-color);
+        }
+
+        .milestone-body {
+            padding: 20px;
+        }
+
+        .milestone-checklist {
+            list-style-type: none;
+            margin-top: 15px;
+        }
+
+        .milestone-checklist li {
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .milestone-checklist li i {
+            color: var(--success-color);
+        }
+
+        .milestone-footer {
+            padding: 15px 20px;
+            background-color: #f8f9fa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Table Styles */
+        .table-container {
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background-color: #f8f9fa;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eaeaea;
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--gray-color);
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background-color: rgba(6, 214, 160, 0.2);
+            color: var(--success-color);
+        }
+
+        .badge-warning {
+            background-color: rgba(255, 190, 11, 0.2);
+            color: #b58a00;
+        }
+
+        .badge-danger {
+            background-color: rgba(239, 71, 111, 0.2);
+            color: var(--danger-color);
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: var(--border-radius);
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2a75ff;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eaeaea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .close-modal {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+            }
+            
+            .dashboard-cards, .milestones-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo-container">
+                <div class="logo">
+                    <i class="fas fa-campground"></i>
+                    <span>Tentmaker</span>
+                </div>
+                <p style="font-size: 0.8rem; opacity: 0.9; margin-top: 5px;">Marketplace Manager</p>
+            </div>
+            
+            <div class="sidebar-menu">
+                <div class="menu-item active" data-section="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="menu-item" data-section="milestones">
+                    <i class="fas fa-tasks"></i>
+                    <span>Milestones</span>
+                </div>
+                <div class="menu-item" data-section="providers">
+                    <i class="fas fa-users"></i>
+                    <span>Providers</span>
+                </div>
+                <div class="menu-item" data-section="listings">
+                    <i class="fas fa-list"></i>
+                    <span>Listings</span>
+                </div>
+                <div class="menu-item" data-section="transactions">
+                    <i class="fas fa-money-check-alt"></i>
+                    <span>Transactions</span>
+                </div>
+                <div class="menu-item" data-section="reviews">
+                    <i class="fas fa-star"></i>
+                    <span>Reviews</span>
+                </div>
+                <div class="menu-item" data-section="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </div>
+            </div>
+            
+            <div class="milestone-progress">
+                <h4>Stage 2 Progress</h4>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <div class="progress-text" id="progress-text">60% Complete</div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <h1 id="page-title">Dashboard</h1>
+                <div class="user-info">
+                    <img src="https://ui-avatars.com/api/?name=Admin+User&background=3a86ff&color=fff" alt="Admin User">
+                    <div>
+                        <div style="font-weight: 600;">Admin User</div>
+                        <div style="font-size: 0.8rem; color: var(--gray-color);">Project Manager</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dashboard Content -->
+            <div class="page-content" id="dashboard-section">
+                <div class="dashboard-cards">
+                    <div class="card">
+                        <div class="card-title">Total Providers</div>
+                        <div class="card-value">42</div>
+                        <div class="card-growth positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>12% from last month</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">Active Listings</div>
+                        <div class="card-value">127</div>
+                        <div class="card-growth positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>8% from last month</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">Completed Transactions</div>
+                        <div class="card-value">89</div>
+                        <div class="card-growth positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>23% from last month</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">Platform Revenue</div>
+                        <div class="card-value">$4,850</div>
+                        <div class="card-growth positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>18% from last month</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="milestones-container">
+                    <h2 class="section-title"><i class="fas fa-flag-checkered"></i> Stage 2 Milestones</h2>
+                    <div class="milestones-grid" id="milestones-grid">
+                        <!-- Milestone cards will be loaded here -->
+                    </div>
+                </div>
+                
+                <div class="section-title">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Recent Transactions</span>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Customer</th>
+                                <th>Provider</th>
+                                <th>Service</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-transactions">
+                            <!-- Transactions will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Milestones Content (hidden by default) -->
+            <div class="page-content" id="milestones-section" style="display: none;">
+                <div class="milestones-container">
+                    <h2 class="section-title"><i class="fas fa-tasks"></i> Stage 2 Milestones Details</h2>
+                    <div class="milestones-grid">
+                        <!-- Detailed milestone cards will be loaded here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Providers Content (hidden by default) -->
+            <div class="page-content" id="providers-section" style="display: none;">
+                <div class="header" style="border-bottom: none; margin-bottom: 10px;">
+                    <h2><i class="fas fa-users"></i> Provider Management</h2>
+                    <button class="btn btn-primary" id="add-provider-btn">
+                        <i class="fas fa-plus"></i> Add Provider
+                    </button>
+                </div>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Services</th>
+                                <th>Status</th>
+                                <th>Rating</th>
+                                <th>Joined</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="providers-table">
+                            <!-- Providers will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Listings Content (hidden by default) -->
+            <div class="page-content" id="listings-section" style="display: none;">
+                <div class="header" style="border-bottom: none; margin-bottom: 10px;">
+                    <h2><i class="fas fa-list"></i> Listing Management</h2>
+                    <div>
+                        <button class="btn btn-outline" style="margin-right: 10px;">
+                            <i class="fas fa-filter"></i> Filter
+                        </button>
+                        <button class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Add Listing
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="dashboard-cards" style="margin-bottom: 20px;">
+                    <div class="card">
+                        <div class="card-title">Pending Approval</div>
+                        <div class="card-value">12</div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">Active Listings</div>
+                        <div class="card-value">98</div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">Featured Listings</div>
+                        <div class="card-value">17</div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">Categories</div>
+                        <div class="card-value">8</div>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Provider</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="listings-table">
+                            <!-- Listings will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Other sections would be similar -->
+        </div>
+    </div>
+    
+    <!-- Modals -->
+    <div class="modal" id="provider-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Provider</h3>
+                <span class="close-modal" id="close-provider-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="provider-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="provider-name">Full Name</label>
+                            <input type="text" id="provider-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="provider-email">Email Address</label>
+                            <input type="email" id="provider-email" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="provider-service">Primary Service</label>
+                            <select id="provider-service" required>
+                                <option value="">Select a service</option>
+                                <option value="Consulting">Business Consulting</option>
+                                <option value="Design">Graphic Design</option>
+                                <option value="Development">Web Development</option>
+                                <option value="Marketing">Digital Marketing</option>
+                                <option value="Writing">Content Writing</option>
+                                <option value="Coaching">Career Coaching</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="provider-status">Approval Status</label>
+                            <select id="provider-status" required>
+                                <option value="Pending">Pending</option>
+                                <option value="Approved">Approved</option>
+                                <option value="Suspended">Suspended</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="provider-bio">Bio/Description</label>
+                        <textarea id="provider-bio" rows="4"></textarea>
+                    </div>
+                    
+                    <div style="text-align: right; margin-top: 20px;">
+                        <button type="button" class="btn btn-outline" id="cancel-provider-modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Provider</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Sample data for the application
+        const milestones = [
+            {
+                id: 1,
+                title: "UI & UX Refinement",
+                status: "complete",
+                tasks: [
+                    "Homepage layout refinement",
+                    "Visual hierarchy and CTA clarity",
+                    "Section spacing and content flow",
+                    "Hero section configuration",
+                    "Mobile responsiveness review"
+                ],
+                dueDate: "2023-10-15",
+                completedDate: "2023-10-12"
+            },
+            {
+                id: 2,
+                title: "User Onboarding & Marketplace Logic",
+                status: "complete",
+                tasks: [
+                    "Buyer journey validation",
+                    "Provider onboarding flow",
+                    "Provider approval enforcement",
+                    "Listing completeness rules",
+                    "User role permissions"
+                ],
+                dueDate: "2023-10-22",
+                completedDate: "2023-10-20"
+            },
+            {
+                id: 3,
+                title: "Payments, Transactions & Revenue Logic",
+                status: "in-progress",
+                tasks: [
+                    "Stripe Connect setup",
+                    "Provider payout configuration",
+                    "Escrow-style payment flows",
+                    "Platform commission configuration",
+                    "Test transactions"
+                ],
+                dueDate: "2023-11-05",
+                completedDate: null
+            },
+            {
+                id: 4,
+                title: "Trust, Reviews & Admin Control",
+                status: "pending",
+                tasks: [
+                    "Review and rating system setup",
+                    "Provider credibility signals",
+                    "Admin moderation workflows",
+                    "Dispute handling setup",
+                    "Messaging flow validation"
+                ],
+                dueDate: "2023-11-19",
+                completedDate: null
+            },
+            {
+                id: 5,
+                title: "Pre-Launch Testing & Go-Live Readiness",
+                status: "pending",
+                tasks: [
+                    "End-to-end testing",
+                    "Edge-case handling",
+                    "Final UX refinements",
+                    "Go-live readiness checklist",
+                    "Optional soft-launch guidance"
+                ],
+                dueDate: "2023-12-03",
+                completedDate: null
+            }
+        ];
+
+        const providers = [
+            { id: 1, name: "Alex Johnson", email: "alex@example.com", services: ["Consulting", "Coaching"], status: "Approved", rating: 4.8, joined: "2023-09-15" },
+            { id: 2, name: "Maria Rodriguez", email: "maria@example.com", services: ["Design", "Marketing"], status: "Approved", rating: 4.9, joined: "2023-09-20" },
+            { id: 3, name: "David Chen", email: "david@example.com", services: ["Development"], status: "Approved", rating: 4.7, joined: "2023-09-25" },
+            { id: 4, name: "Sophia Williams", email: "sophia@example.com", services: ["Writing", "Marketing"], status: "Pending", rating: null, joined: "2023-10-05" },
+            { id: 5, name: "James Wilson", email: "james@example.com", services: ["Consulting"], status: "Approved", rating: 4.6, joined: "2023-10-10" },
+            { id: 6, name: "Emma Thompson", email: "emma@example.com", services: ["Design"], status: "Suspended", rating: 4.5, joined: "2023-09-30" }
+        ];
+
+        const listings = [
+            { id: 1, title: "Business Strategy Consultation", category: "Consulting", provider: "Alex Johnson", price: "$150/hr", status: "Active", created: "2023-10-01" },
+            { id: 2, title: "Logo & Brand Identity Design", category: "Design", provider: "Maria Rodriguez", price: "$500", status: "Active", created: "2023-10-03" },
+            { id: 3, title: "Custom Website Development", category: "Development", provider: "David Chen", price: "$2,500", status: "Active", created: "2023-10-05" },
+            { id: 4, title: "SEO Optimization Package", category: "Marketing", provider: "Sophia Williams", price: "$800", status: "Pending", created: "2023-10-10" },
+            { id: 5, title: "Content Marketing Strategy", category: "Marketing", provider: "James Wilson", price: "$1,200", status: "Active", created: "2023-10-12" },
+            { id: 6, title: "Career Coaching Sessions", category: "Coaching", provider: "Alex Johnson", price: "$120/hr", status: "Active", created: "2023-10-15" }
+        ];
+
+        const transactions = [
+            { id: "TX-1001", customer: "Robert Brown", provider: "Alex Johnson", service: "Business Consultation", amount: "$300", status: "Completed", date: "2023-10-18" },
+            { id: "TX-1002", customer: "Lisa Anderson", provider: "Maria Rodriguez", service: "Logo Design", amount: "$500", status: "Completed", date: "2023-10-17" },
+            { id: "TX-1003", customer: "Michael Davis", provider: "David Chen", service: "Website Development", amount: "$1,500", status: "In Progress", date: "2023-10-16" },
+            { id: "TX-1004", customer: "Sarah Miller", provider: "James Wilson", service: "Marketing Strategy", amount: "$800", status: "Pending", date: "2023-10-15" },
+            { id: "TX-1005", customer: "Thomas Wilson", provider: "Alex Johnson", service: "Career Coaching", amount: "$240", status: "Completed", date: "2023-10-14" }
+        ];
+
+        // DOM Elements
+        const menuItems = document.querySelectorAll('.menu-item');
+        const pageContents = document.querySelectorAll('.page-content');
+        const pageTitle = document.getElementById('page-title');
+        const milestonesGrid = document.getElementById('milestones-grid');
+        const providersTable = document.getElementById('providers-table');
+        const listingsTable = document.getElementById('listings-table');
+        const recentTransactions = document.getElementById('recent-transactions');
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        
+        // Modal elements
+        const providerModal = document.getElementById('provider-modal');
+        const addProviderBtn = document.getElementById('add-provider-btn');
+        const closeProviderModal = document.getElementById('close-provider-modal');
+        const cancelProviderModal = document.getElementById('cancel-provider-modal');
+        const providerForm = document.getElementById('provider-form');
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Calculate progress
+            const completedMilestones = milestones.filter(m => m.status === 'complete').length;
+            const progressPercentage = (completedMilestones / milestones.length) * 100;
+            progressFill.style.width = `${progressPercentage}%`;
+            progressText.textContent = `${Math.round(progressPercentage)}% Complete`;
+            
+            // Load dashboard data
+            loadDashboardMilestones();
+            loadRecentTransactions();
+            loadProvidersTable();
+            loadListingsTable();
+            
+            // Set up event listeners
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Sidebar menu navigation
+            menuItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const section = this.getAttribute('data-section');
+                    
+                    // Update active menu item
+                    menuItems.forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show the selected section
+                    pageContents.forEach(content => {
+                        content.style.display = 'none';
+                    });
+                    
+                    document.getElementById(`${section}-section`).style.display = 'block';
+                    
+                    // Update page title
+                    pageTitle.textContent = this.querySelector('span').textContent;
+                    
+                    // If navigating to milestones section, load detailed view
+                    if (section === 'milestones') {
+                        loadDetailedMilestones();
+                    }
+                });
+            });
+            
+            // Provider modal
+            addProviderBtn.addEventListener('click', () => {
+                providerModal.style.display = 'flex';
+            });
+            
+            closeProviderModal.addEventListener('click', () => {
+                providerModal.style.display = 'none';
+            });
+            
+            cancelProviderModal.addEventListener('click', () => {
+                providerModal.style.display = 'none';
+            });
+            
+            // Close modal when clicking outside of it
+            window.addEventListener('click', (event) => {
+                if (event.target === providerModal) {
+                    providerModal.style.display = 'none';
+                }
+            });
+            
+            // Provider form submission
+            providerForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                // Get form values
+                const name = document.getElementById('provider-name').value;
+                const email = document.getElementById('provider-email').value;
+                const service = document.getElementById('provider-service').value;
+                const status = document.getElementById('provider-status').value;
+                
+                // Create new provider object
+                const newProvider = {
+                    id: providers.length + 1,
+                    name: name,
+                    email: email,
+                    services: [service],
+                    status: status,
+                    rating: null,
+                    joined: new Date().toISOString().split('T')[0]
+                };
+                
+                // Add to providers array
+                providers.push(newProvider);
+                
+                // Reload providers table
+                loadProvidersTable();
+                
+                // Close modal and reset form
+                providerModal.style.display = 'none';
+                providerForm.reset();
+                
+                // Show success message (in a real app, this would be a toast/notification)
+                alert(`Provider ${name} added successfully!`);
+            });
+        }
+
+        function loadDashboardMilestones() {
+            milestonesGrid.innerHTML = '';
+            
+            milestones.forEach(milestone => {
+                const statusClass = `status-${milestone.status.replace('-', '')}`;
+                const statusText = milestone.status === 'complete' ? 'Complete' : 
+                                  milestone.status === 'in-progress' ? 'In Progress' : 'Pending';
+                
+                const milestoneCard = document.createElement('div');
+                milestoneCard.className = 'milestone-card';
+                milestoneCard.innerHTML = `
+                    <div class="milestone-header">
+                        <h3>Milestone ${milestone.id}: ${milestone.title}</h3>
+                        <div class="milestone-status ${statusClass}">${statusText}</div>
+                    </div>
+                    <div class="milestone-body">
+                        <p><strong>Due:</strong> ${milestone.dueDate}</p>
+                        ${milestone.completedDate ? `<p><strong>Completed:</strong> ${milestone.completedDate}</p>` : ''}
+                        <ul class="milestone-checklist">
+                            ${milestone.tasks.slice(0, 3).map(task => `<li><i class="fas fa-check"></i> ${task}</li>`).join('')}
+                            ${milestone.tasks.length > 3 ? `<li><i class="fas fa-ellipsis-h"></i> +${milestone.tasks.length - 3} more tasks</li>` : ''}
+                        </ul>
+                    </div>
+                    <div class="milestone-footer">
+                        <span>${milestone.tasks.length} tasks</span>
+                        <button class="btn btn-outline" onclick="viewMilestoneDetails(${milestone.id})">
+                            View Details
+                        </button>
+                    </div>
+                `;
+                
+                milestonesGrid.appendChild(milestoneCard);
+            });
+        }
+
+        function loadDetailedMilestones() {
+            const detailedGrid = document.querySelector('#milestones-section .milestones-grid');
+            detailedGrid.innerHTML = '';
+            
+            milestones.forEach(milestone => {
+                const statusClass = `status-${milestone.status.replace('-', '')}`;
+                const statusText = milestone.status === 'complete' ? 'Complete' : 
+                                  milestone.status === 'in-progress' ? 'In Progress' : 'Pending';
+                
+                const milestoneCard = document.createElement('div');
+                milestoneCard.className = 'milestone-card';
+                milestoneCard.innerHTML = `
+                    <div class="milestone-header">
+                        <h3>Milestone ${milestone.id}: ${milestone.title}</h3>
+                        <div class="milestone-status ${statusClass}">${statusText}</div>
+                    </div>
+                    <div class="milestone-body">
+                        <p><strong>Due Date:</strong> ${milestone.dueDate}</p>
+                        ${milestone.completedDate ? `<p><strong>Completed On:</strong> ${milestone.completedDate}</p>` : ''}
+                        <p><strong>Tasks:</strong></p>
+                        <ul class="milestone-checklist">
+                            ${milestone.tasks.map(task => `<li><i class="fas fa-check"></i> ${task}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="milestone-footer">
+                        <span>${milestone.status === 'complete' ? 'Ready for launch' : 'In development'}</span>
+                        <button class="btn ${milestone.status === 'complete' ? 'btn-outline' : 'btn-primary'}" onclick="updateMilestoneStatus(${milestone.id})">
+                            ${milestone.status === 'complete' ? 'Mark In Progress' : milestone.status === 'in-progress' ? 'Mark Complete' : 'Start Progress'}
+                        </button>
+                    </div>
+                `;
+                
+                detailedGrid.appendChild(milestoneCard);
+            });
+        }
+
+        function loadRecentTransactions() {
+            recentTransactions.innerHTML = '';
+            
+            transactions.forEach(transaction => {
+                let statusBadge;
+                if (transaction.status === 'Completed') {
+                    statusBadge = '<span class="badge badge-success">Completed</span>';
+                } else if (transaction.status === 'In Progress') {
+                    statusBadge = '<span class="badge badge-warning">In Progress</span>';
+                } else {
+                    statusBadge = '<span class="badge badge-danger">Pending</span>';
+                }
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${transaction.id}</td>
+                    <td>${transaction.customer}</td>
+                    <td>${transaction.provider}</td>
+                    <td>${transaction.service}</td>
+                    <td>${transaction.amount}</td>
+                    <td>${statusBadge}</td>
+                    <td>${transaction.date}</td>
+                `;
+                
+                recentTransactions.appendChild(row);
+            });
+        }
+
+        function loadProvidersTable() {
+            providersTable.innerHTML = '';
+            
+            providers.forEach(provider => {
+                let statusBadge;
+                if (provider.status === 'Approved') {
+                    statusBadge = '<span class="badge badge-success">Approved</span>';
+                } else if (provider.status === 'Pending') {
+                    statusBadge = '<span class="badge badge-warning">Pending</span>';
+                } else {
+                    statusBadge = '<span class="badge badge-danger">Suspended</span>';
+                }
+                
+                const rating = provider.rating ? `${provider.rating}/5.0` : 'No reviews';
+                const services = provider.services.join(', ');
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${provider.id}</td>
+                    <td>${provider.name}</td>
+                    <td>${provider.email}</td>
+                    <td>${services}</td>
+                    <td>${statusBadge}</td>
+                    <td>${rating}</td>
+                    <td>${provider.joined}</td>
+                    <td>
+                        <button class="btn btn-outline" style="padding: 5px 10px; font-size: 0.8rem;" onclick="editProvider(${provider.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-outline" style="padding: 5px 10px; font-size: 0.8rem; margin-left: 5px;" onclick="viewProvider(${provider.id})">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                `;
+                
+                providersTable.appendChild(row);
+            });
+        }
+
+        function loadListingsTable() {
+            listingsTable.innerHTML = '';
+            
+            listings.forEach(listing => {
+                let statusBadge;
+                if (listing.status === 'Active') {
+                    statusBadge = '<span class="badge badge-success">Active</span>';
+                } else if (listing.status === 'Pending') {
+                    statusBadge = '<span class="badge badge-warning">Pending</span>';
+                } else {
+                    statusBadge = '<span class="badge badge-danger">Inactive</span>';
+                }
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${listing.id}</td>
+                    <td>${listing.title}</td>
+                    <td>${listing.category}</td>
+                    <td>${listing.provider}</td>
+                    <td>${listing.price}</td>
+                    <td>${statusBadge}</td>
+                    <td>${listing.created}</td>
+                    <td>
+                        <button class="btn btn-outline" style="padding: 5px 10px; font-size: 0.8rem;" onclick="editListing(${listing.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </td>
+                `;
+                
+                listingsTable.appendChild(row);
+            });
+        }
+
+        // Mock functions for UI interactions
+        function viewMilestoneDetails(id) {
+            alert(`Viewing details for milestone ${id}. In a real application, this would open a detailed view.`);
+            // Switch to milestones section
+            document.querySelector('.menu-item[data-section="milestones"]').click();
+        }
+
+        function updateMilestoneStatus(id) {
+            const milestone = milestones.find(m => m.id === id);
+            if (!milestone) return;
+            
+            if (milestone.status === 'pending') {
+                milestone.status = 'in-progress';
+            } else if (milestone.status === 'in-progress') {
+                milestone.status = 'complete';
+                milestone.completedDate = new Date().toISOString().split('T')[0];
+            } else {
+                milestone.status = 'in-progress';
+                milestone.completedDate = null;
+            }
+            
+            // Update progress
+            const completedMilestones = milestones.filter(m => m.status === 'complete').length;
+            const progressPercentage = (completedMilestones / milestones.length) * 100;
+            progressFill.style.width = `${progressPercentage}%`;
+            progressText.textContent = `${Math.round(progressPercentage)}% Complete`;
+            
+            // Reload milestones
+            loadDashboardMilestones();
+            loadDetailedMilestones();
+            
+            alert(`Milestone ${id} status updated to ${milestone.status.replace('-', ' ')}.`);
+        }
+
+        function editProvider(id) {
+            alert(`Editing provider with ID: ${id}. In a real application, this would open an edit form.`);
+        }
+
+        function viewProvider(id) {
+            const provider = providers.find(p => p.id === id);
+            if (provider) {
+                alert(`Provider Details:\n\nName: ${provider.name}\nEmail: ${provider.email}\nServices: ${provider.services.join(', ')}\nStatus: ${provider.status}\nRating: ${provider.rating || 'No reviews yet'}\nJoined: ${provider.joined}`);
+            }
+        }
+
+        function editListing(id) {
+            alert(`Editing listing with ID: ${id}. In a real application, this would open an edit form.`);
+        }
+    </script>
+</body>
+</html>
